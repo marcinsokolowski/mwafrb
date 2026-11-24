@@ -73,18 +73,18 @@ fi
 echo "dumpfilfile_float $out_file -S 0 > dump.out 2>&1"
 dumpfilfile_float $out_file -S 0 > dump.out 2>&1
 
-exit;
-
 mkdir -p images
 if [[ -n "$root_path" ]]; then
    root -b -q -l "plotspec_2integrations_freq.C(\"${avg_file}\",\"${avg_file}_MERGED\")"
 else
    echo "WARNING : CERN ROOT package not available to make the plots"
+   echo "Execute:"
+   echo "root -b -q -l \"plotspec_2integrations_freq.C(\"${avg_file}\",\"${avg_file}_MERGED\")\""
 fi   
 
 # 
-echo "Finished here for now"
-exit;
+# echo "Finished here for now"
+# exit;
 
 # just to check :
 # echo "cutimage 1313388760_20210819061222_ch145_146_147_01_out.fits -s 0 -e 20000 -f 1313388760_20210819061222_ch145_146_147_01_out_0-20000.fits"
@@ -99,7 +99,12 @@ if [[ -n "$root_path" ]]; then
    root -b -q -l "plot_totalpower_vs_timeindex.C(\"${total_power_file}\",\"total_power_fil_RunningMedian5_median.steps_vs_timeindex\")"
 else
    echo "WARNING : CERN ROOT package not available to make the plots"
+   echo "Execute :"
+   echo "root -b -q -l \"plot_totalpower_vs_timeindex.C(\"${total_power_file}\",\"total_power_fil_RunningMedian5_median.steps_vs_timeindex\")\""
 fi   
+
+# TODO: compile FREDDA etc:
+exit;
 
 # FREDDA before normalisation seems to work better :
 echo "frb_search_fredda_eda2_many_files.sh $threshold_snr $out_file ${min_dm} total_power_fil_RunningMedian5_median.steps"
