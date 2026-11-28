@@ -28,23 +28,42 @@ if [[ -n "$3" && "$3" != "-" ]]; then
    start_ch=$3
 fi
 
-
-if [[ -s ${obsid}_${jobid}_MWAX_BEAMFORMER.tar ]]; then
-   echo "File ${obsid}_${jobid}_MWAX_BEAMFORMER.tar exists -> no need to copy"
-else
-   echo "cp /scratch/mwavcs/asvo/${jobid}/${obsid}_${jobid}_MWAX_BEAMFORMER.tar ."
-   cp /scratch/mwavcs/asvo/${jobid}/${obsid}_${jobid}_MWAX_BEAMFORMER.tar .
-   
-   echo "tar xvf ${obsid}_${jobid}_MWAX_BEAMFORMER.tar"
-   tar xvf ${obsid}_${jobid}_MWAX_BEAMFORMER.tar
+new_code=0
+if [[ -n "$4" && "$4" != "-" ]]; then
+   new_code=$4
 fi
 
-module load msfitslib/master-ittkjmq
-module load cfitsio/3.49
-module load libnova/0.15.0-iwh6cpn
-module load fftw/3.3.10
 
+if [[ $jobid -gt 0 ]]; then
+   if [[ -s ${obsid}_${jobid}_MWAX_BEAMFORMER.tar ]]; then
+      echo "File ${obsid}_${jobid}_MWAX_BEAMFORMER.tar exists -> no need to copy"
+   else
+      echo "cp /scratch/mwavcs/asvo/${jobid}/${obsid}_${jobid}_MWAX_BEAMFORMER.tar ."
+      cp /scratch/mwavcs/asvo/${jobid}/${obsid}_${jobid}_MWAX_BEAMFORMER.tar .
+   
+      echo "tar xvf ${obsid}_${jobid}_MWAX_BEAMFORMER.tar"
+      tar xvf ${obsid}_${jobid}_MWAX_BEAMFORMER.tar
+   fi
+else
+   echo "JOBID = $jobid < 0 : no need to prepare data, assuming it's all there"
+fi
+
+module load msfitslib/devel
+# module load cfitsio/3.49
+# module load libnova/0.15.0-iwh6cpn
+# module load fftw/3.3.10
+
+# old code path to have also running_median etc:
 export PATH=/software/projects/pawsey1154/msok/github/mwafrb/src:$PATH
+
+if [[ $new_code -gt 0 ]]; then
+   # just code for merge filter bank files: (program merge_coarse_channels)
+   export PATH=/software/projects/pawsey1154/msok/github/merge_coarse_channels/build:$PATH
+fi   
+
+echo "which merge_coarse_channels"
+which merge_coarse_channels
+ls -al `which merge_coarse_channels`
 
 dumpfilfile_float -h
 merge_coarse_channels -h 
