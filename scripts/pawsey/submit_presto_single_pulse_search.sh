@@ -12,7 +12,7 @@ export PRESTO=/software/projects/mwasci/msok/PRESTO/presto-src
 module load presto/5.0.1
 module load py-numpy/2.1.2
 module load py-scipy/1.16.3
-
+module load pawseyenv/2026.11 psr-search/2026-11-05 
 
 source /software/projects/mwasci/msok/PRESTO/presto_vnenv/bin/activate
 single_pulse_search.py -h
@@ -43,19 +43,25 @@ if [[ -n "$5" && "$5" != "-" ]]; then
    dmstart=$5
 fi
 
+nsub=64
+if [[ -n "$6" && "$6" != "-" ]]; then
+   nsub=$6
+fi
+
 
 outdir=presto_sps_thresh${thresh_sigma}_numdms${numdms}_dmstep${dmstep}
-if [[ -n "$6" && "$6" != "-" ]]; then
-   outdir="$6"
+if [[ -n "$7" && "$7" != "-" ]]; then
+   outdir="$7"
 fi
 
 echo "##########################################"
 echo "PARAMETERS of presto_single_pulse_aavs2.sh :"
 echo "thresh_sigma = $thresh_sigma"
-echo "filfile      = $filfile"
+echo "filfile      = $filfile -> rfimask_file = $rfimask_file"
 echo "dmstart      = $dmstart"
 echo "numdms       = $numdms"
 echo "dmstep       = $dmstep"
+echo "nsub         = $nsub"
 echo "outdir       = $outdir"
 echo "##########################################"
 
@@ -76,24 +82,23 @@ else
    # WARNING : order of parameters matter, see point 4. in https://github.com/scottransom/presto/issues/33
    # removed -o ${outdir} -> saving to local dir (see cd ${outdir}/)
    current_path=`pwd`
-   echo "prepsubband -lodm $dmstart -numdms $numdms -nsub 256 -dmstep ${dmstep} -mask updated_rfiflags.mask_rfifind.mask -o \"${outdir}/\" ${filfile}"
-   prepsubband -lodm $dmstart -numdms $numdms -nsub 256 -dmstep ${dmstep} -mask updated_rfiflags.mask_rfifind.mask -o "${outdir}/" ${filfile}
+   echo "prepsubband -lodm $dmstart -numdms $numdms -nsub ${nsub} -dmstep ${dmstep} -mask ${rfimask_file} -o \"${outdir}/\" ${filfile}"
+   prepsubband -lodm $dmstart -numdms $numdms -nsub ${nsub} -dmstep ${dmstep} -mask ${rfimask_file} -o "${outdir}/" ${filfile}
+fi
 
-   presto_path=`which single_pulse_search.py`
-   # single pulse searches :
-   cd ${outdir}/
-   for datfile in `ls *.dat`
-   do  
-      echo "python $presto_path --threshold=${thresh_sigma} --nobadblocks ${datfile}"
-      python $presto_path --threshold=${thresh_sigma} --nobadblocks ${datfile}
-   done
+# single pulse searches :
+cd ${outdir}/
+for datfile in `ls *.dat`
+do  
+   echo "single_pulse_search.py --threshold=${thresh_sigma} --nobadblocks ${datfile}"
+   single_pulse_search.py --threshold=${thresh_sigma} --nobadblocks ${datfile}
+done
 
-   # merging all single pulses to a single plot:
-   echo "python $presto_path _DM*.??*.singlepulse"
-   python $presto_path _DM*.??*.singlepulse
+# merging all single pulses to a single plot:
+echo "python single_pulse_search.py _DM*.??*.singlepulse"
+python single_pulse_search.py _DM*.??*.singlepulse
 
-   echo "ps2pdf _singlepulse.ps singlepulse_thresh${thresh_sigma}.pdf"
-   ps2pdf _singlepulse.ps singlepulse_thresh${thresh_sigma}.pdf
+echo "ps2pdf _singlepulse.ps singlepulse_thresh${thresh_sigma}.pdf"
+ps2pdf _singlepulse.ps singlepulse_thresh${thresh_sigma}.pdf
 
-   cd ..
-fi   
+cd ..
