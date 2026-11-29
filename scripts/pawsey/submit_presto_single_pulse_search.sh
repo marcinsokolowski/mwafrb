@@ -9,6 +9,7 @@
 
 export PRESTO=/software/projects/mwasci/msok/PRESTO/presto-src
 
+module unuse /software/setonix/2025.08/modules/zen3/gcc/14.2.0/astro-applications
 module load presto/5.0.1
 module load py-numpy/2.1.2
 module load py-scipy/1.16.3

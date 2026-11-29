@@ -63,8 +63,12 @@ echo "###########################################################"
 if [[ -s ${out_file} ]]; then
    echo "INFO : merged .fil file ${out_file} already exists -> no need to merge again"
 else
-   echo "merge_coarse_channels $string $out_file"
-   merge_coarse_channels $string $out_file
+   which merge_coarse_channels
+   merge_coarse_channels -h
+
+   # currently without oversampling
+   echo "merge_coarse_channels $string $out_file" # -o -r 32/25"
+   merge_coarse_channels $string $out_file # -o -r 32/25
    
    echo "cp ${avg_file} ${avg_file}_MERGED"
    cp ${avg_file} ${avg_file}_MERGED

@@ -13,6 +13,9 @@ module swap pawseyenv/2026.11 pawseyenv/2025.08
 module load gcc-native/14.2
 
 
+# temporary:
+export PATH=~/github/mwafrb/scripts/:$PATH
+
 obsid=1469204016
 if [[ -n "$1" && "$1" != "-" ]]; then
    obsid=$1
@@ -54,11 +57,16 @@ module load msfitslib/devel
 # module load fftw/3.3.10
 
 # old code path to have also running_median etc:
-export PATH=/software/projects/pawsey1154/msok/github/mwafrb/src:$PATH
+# Due to problem with ownership using home directory compilation
+# export PATH=/software/projects/pawsey1154/msok/github/mwafrb/src:$PATH
+export PATH=/home/msok/github/mwafrb/src:$PATH
 
 if [[ $new_code -gt 0 ]]; then
    # just code for merge filter bank files: (program merge_coarse_channels)
+   echo "USING NEW CODE !!!"
    export PATH=/software/projects/pawsey1154/msok/github/merge_coarse_channels/build:$PATH
+else
+   echo "OLD MERGE CODE !!!"
 fi   
 
 echo "which merge_coarse_channels"
@@ -68,5 +76,5 @@ ls -al `which merge_coarse_channels`
 dumpfilfile_float -h
 merge_coarse_channels -h 
 
-echo "/software/projects/pawsey1154/msok/github/mwafrb/scripts/process_tied_array_fil_file.sh \"${obsid}_ch%d_beam00.fil\" ${start_ch}"
-/software/projects/pawsey1154/msok/github/mwafrb/scripts/process_tied_array_fil_file.sh "${obsid}_ch%d_beam00.fil" ${start_ch}
+echo "process_tied_array_fil_file.sh \"${obsid}_ch%d_beam00.fil\" ${start_ch}"
+process_tied_array_fil_file.sh "${obsid}_ch%d_beam00.fil" ${start_ch}
