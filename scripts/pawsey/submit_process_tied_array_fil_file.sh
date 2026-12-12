@@ -51,7 +51,11 @@ else
    echo "JOBID = $jobid < 0 : no need to prepare data, assuming it's all there"
 fi
 
+# load modules required for running_median program
 module load msfitslib/devel
+which running_median
+running_median 
+
 # module load cfitsio/3.49
 # module load libnova/0.15.0-iwh6cpn
 # module load fftw/3.3.10
