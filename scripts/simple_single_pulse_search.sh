@@ -4,7 +4,10 @@ filfile=1475956112_ch133_beam00.fil
 if [[ -n "$1" && "$1" != "-" ]]; then
    filfile="$1"
 fi
-maskfile=${filfile%%.fil}.mask
+# 1475956112_ch133_beam00.mask_rfifind.mask
+maskfile=${filfile%%.fil}
+maskfile_full=${filfile%%.fil}.mask_rfifind.mask
+
 
 thresh_sigma=10
 if [[ -n "$2" && "$2" != "-" ]]; then
@@ -36,6 +39,8 @@ if [[ -n "$7" && "$7" != "-" ]]; then
    nsub_bands=$7
 fi
 
+force=0
+
 echo "##########################################"
 echo "PARAMETERS of presto_single_pulse_aavs2.sh :"
 echo "thresh_sigma = $thresh_sigma"
@@ -52,12 +57,17 @@ echo "INFO : activating Python environment with PRESTO single pulse search enabl
 echo "source ~/msok_python38_env/bin/activate"
 source ~/msok_python38_env/bin/activate
 
-echo "rfifind -time 2.0 -o ${maskfile} $filfile"
-rfifind -time 2.0 -o ${maskfile} $filfile
+if [[ -f ${maskfile_full} && $force -le 0 ]]; then
+   echo "INFO : mask file $maskfile already exists -> rfifind skipped"
+else
+   echo "rfifind -time 2.0 -o ${maskfile} $filfile"
+   rfifind -time 2.0 -o ${maskfile} $filfile
+fi 
 
 current_path=`pwd`
-echo "prepsubband -lodm $dmstart -numdms $numdms -nsub ${nsub_bands} -dmstep ${dmstep} -mask ${maskfilea} -o "${outdir}/" ${filfile}"
-prepsubband -lodm $dmstart -numdms $numdms -nsub ${nsub_bands} -dmstep ${dmstep} -mask ${maskfilea} -o "${outdir}/" ${filfile}
+mkdir -p ${outdir}/
+echo "prepsubband -lodm $dmstart -numdms $numdms -nsub ${nsub_bands} -dmstep ${dmstep} -mask ${maskfile_full} -o "${outdir}/" ${filfile}"
+prepsubband -lodm $dmstart -numdms $numdms -nsub ${nsub_bands} -dmstep ${dmstep} -mask ${maskfile_full} -o "${outdir}/" ${filfile}
 
 presto_path=`which single_pulse_search.py`
 # single pulse searches :
