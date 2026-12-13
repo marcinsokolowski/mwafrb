@@ -31,6 +31,11 @@ if [[ -n "$5" && "$5" != "-" ]]; then
    min_dm=$5
 fi
 
+if [[ -n "$7" && "$7" != "-" ]]; then
+   channel_count=$7
+fi
+
+
 string=`echo "$template $start_channel" | awk -v nch=${channel_count} '{format=$1",";for(i=0;i<nch;i++){printf(format,($2+i));}printf("\n");}'`
 out_file=`echo "$out_template" | awk '{gsub("ch%d","ALL");print $1;}'`
 if [[ -n "$6" && "$6" != "-" ]]; then
