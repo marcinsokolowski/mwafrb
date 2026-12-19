@@ -14,7 +14,6 @@ start_channel=133
 if [[ -n "$2" && "$2" != "-" ]]; then
    start_channel=$2
 fi
-channel_count=24
 
 out_template=$template
 if [[ -n "$3" && "$3" != "-" ]]; then
@@ -31,6 +30,7 @@ if [[ -n "$5" && "$5" != "-" ]]; then
    min_dm=$5
 fi
 
+channel_count=24
 if [[ -n "$7" && "$7" != "-" ]]; then
    channel_count=$7
 fi
@@ -41,7 +41,7 @@ out_file=`echo "$out_template" | awk '{gsub("ch%d","ALL");print $1;}'`
 if [[ -n "$6" && "$6" != "-" ]]; then
    out_file=$6
 fi
-
+echo "string = $string"
 
 norm_file=${out_file%%.fil}_norm.fil
 cand_file=${out_file%%fil}cand
