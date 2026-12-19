@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# TODO: create new non-Crab specific version
+# TODO: also de-hardcode frequency dependence 
+# TODO: test new code by Bradley
+
 template="1475956112_ch???_beam00.fil"
 if [[ -n "$1" && "$1" != "-" ]]; then
    template="$1"
@@ -10,6 +14,11 @@ if [[ -n "$2" && "$2" != "-" ]]; then
    outfil="$2"
 fi
 
+new_code=0
+if [[ -n "$3" && "$3" != "-" ]]; then
+   new_code=$3
+fi
+
 
 for filfile in `ls ../${template}`
 do
@@ -18,6 +27,14 @@ do
 done
 
 export PATH=/software/projects/pawsey1154/msok/github/mwafrb/src:/software/projects/pawsey1154/msok/github/mwafrb/scripts:$PATH
+if [[ $new_code -gt 0 ]]; then
+   # just code for merge filter bank files: (program merge_coarse_channels)
+   echo "USING NEW CODE !!!"
+   export PATH=/software/projects/pawsey1154/msok/github/merge_coarse_channels/build:$PATH
+else
+   echo "OLD MERGE CODE !!!"
+fi   
+
 
 module load cpe/25.03 
 module swap pawseyenv/2026.11 pawseyenv/2025.08 
